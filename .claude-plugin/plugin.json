@@ -1,0 +1,12 @@
+{
+  "name": "task-brief-writer-agent",
+  "description": "Writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/task-brief-writer-agent",
+  "repository": "https://github.com/bhaweshtibrewal/task-brief-writer-agent",
+  "license": "Apache-2.0",
+  "keywords": ["ai-ops", "agent skill", "xtarvrse"]
+}
