@@ -1,6 +1,6 @@
 {
   "description": "Task Brief Writer Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Apache-2.0.",
-  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/task-brief-writer-agent/",
+  "homepage": "https://bhaweshtibrewal.com/ai-agents/task-brief-writer-agent/",
   "topics": [
     "task-brief",
     "prompt-engineering",
