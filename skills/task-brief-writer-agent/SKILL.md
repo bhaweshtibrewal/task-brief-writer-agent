@@ -1,13 +1,13 @@
 ---
 name: task-brief-writer-agent
 description: >-
-  Writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished.
+  Use when you are about to launch a coding agent, builder, tester or reviewer and need the brief for it, want a task turned into something you can hand to a coding agent or ask why your agent wandered off, edited half the repo or never finished. Writes a short brief with a goal, the files to read, the only files it may change, a finish line you can check and save points. Lints the brief against a size cap and refuses a vague finish line or an open-ended list of files. Not for deciding how many agents to run (use agent-fleet-dispatcher-agent) or for team limits on tokens (use token-optimization-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/task-brief-writer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Task Brief Writer Agent
@@ -165,8 +165,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `task-brief-writer-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/task-brief-writer-agent and opens a pull request that adds the
-  text to `skills/task-brief-writer-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/task-brief-writer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

@@ -1,0 +1,10 @@
+BRIEF T-207 | agent builder | size M
+Goal: Make the login better and safer.
+Context to read: the whole repo
+May change: anything
+Workspace: main
+Finished when: it works well
+Checks to run: all tests
+Limits: be careful
+Checkpoints: none
+Report back: tell me what you did

@@ -1,6 +1,6 @@
 {
   "name": "task-brief-writer-agent",
-  "description": "Writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished.",
+  "description": "Use when you are about to launch a coding agent, builder, tester or reviewer and need the brief for it, want a task turned into something you can hand to a coding agent or ask why your agent wandered off, edited half the repo or never finished. Writes a short brief with a goal, the files to read, the only files it may change, a finish line you can check and save points. Lints the brief against a size cap and refuses a vague finish line or an open-ended list of files. Not for deciding how many agents to run (use agent-fleet-dispatcher-agent) or for team limits on tokens (use token-optimization-lead-agent).",
   "owner": {
     "name": "Bhawesh Tibrewal"
   },
@@ -8,7 +8,7 @@
     {
       "name": "task-brief-writer-agent",
       "source": "./",
-      "description": "Writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished. Use it before launching any sub-agent, or when an agent wandered off, edited too much or never finished."
+      "description": "Use when you are about to launch a coding agent, builder, tester or reviewer and need the brief for it, want a task turned into something you can hand to a coding agent or ask why your agent wandered off, edited half the repo or never finished. Writes a short brief with a goal, the files to read, the only files it may change, a finish line you can check and save points. Lints the brief against a size cap and refuses a vague finish line or an open-ended list of files. Not for deciding how many agents to run (use agent-fleet-dispatcher-agent) or for team limits on tokens (use token-optimization-lead-agent)."
     }
   ]
 }
