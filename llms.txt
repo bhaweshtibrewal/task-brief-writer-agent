@@ -1,6 +1,6 @@
 # Task Brief Writer Agent
 
-> Task Brief Writer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Free under Apache-2.0.
+> Task Brief Writer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See what your coding agent will trip over before it touches your repo. Drafts the brief from the repo: the files, what uses them, their tests and the test command. Finds paths that are not there, work you never committed, files that break when the agent is done and two briefs that write the same file. Free under Apache-2.0.
 
 Task Brief Writer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/task-brief-writer-agent. Apache-2.0. See NOTICE.
