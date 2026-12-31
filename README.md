@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Task Brief Writer Agent: Short checkable briefs for coding sub-agents. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Task Brief Writer Agent: See what your coding agent will trip over before it touches your repo. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Task Brief Writer Agent: AI agent skill for Claude, ChatGPT and Gemini
 
-<h3>Stop a coding agent editing half your repo: tell it exactly where it may write.</h3>
+<h3>See what your coding agent will trip over before it touches your repo.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of card_lint.py: a brief with an open-ended file list and a vague finish line fails, then a bounded brief passes." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: a brief whose form is fine meets the repo. One file and one test script do not exist, and two other pages use the code it will change." width="100%"></picture></p>
 
 </div>
 
@@ -23,9 +23,17 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>What each fault would have cost</h3>
+
+<img align="right" src="assets/row-1.svg" alt="What each fault would have cost: quoted from the worked example" width="470">
+
+You read what would have gone wrong, not only that a path is missing.
+
+<br clear="all">
+
 <h3>A finish line you can check</h3>
 
-<img align="right" src="assets/row-1.svg" alt="A finish line you can check: a captured run" width="470">
+<img align="right" src="assets/row-2.svg" alt="A finish line you can check: a captured run" width="470">
 
 It refuses a brief that says it is done when it works well and asks for a command and its result.
 
@@ -33,7 +41,7 @@ It refuses a brief that says it is done when it works well and asks for a comman
 
 <h3>A short brief that passes</h3>
 
-<img align="right" src="assets/row-2.svg" alt="A short brief that passes: a captured run" width="470">
+<img align="right" src="assets/row-3.svg" alt="A short brief that passes: a captured run" width="470">
 
 A good brief names the files it may change and a number of tool calls before it must stop.
 
@@ -41,7 +49,7 @@ A good brief names the files it may change and a number of tool calls before it 
 
 <h3>The goal in the requester's own words</h3>
 
-<img align="right" src="assets/row-3.svg" alt="The goal in the requester's own words: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="The goal in the requester's own words: quoted from the worked example" width="470">
 
 The brief starts from what was asked, made specific enough to test.
 
@@ -75,11 +83,6 @@ python3 ../skills/task-brief-writer-agent/scripts/card_lint.py lint good.txt
 ```
 
 </details>
-
-## What the script does not do
-
-`card_fit.py` follows imports in JavaScript, TypeScript and Python, runs no command from the brief and cannot judge the goal.
-`card_fit.py draft "add a rate limit to login"` writes the first brief from the repo.
 
 ## Quick install
 
@@ -151,6 +154,16 @@ Write a brief for a sub-agent to add rate limiting to the login route, then lint
 Here are three tasks for parallel agents. Write one brief each and tell me which can run at the same time.
 My last agent edited 30 files and never finished. Rewrite its brief so that cannot happen again.
 ```
+
+</details>
+
+<details>
+<summary><b>What it does not do</b></summary>
+
+## What the script does not do
+
+`card_fit.py` follows imports in JavaScript, TypeScript and Python, runs no command from the brief and cannot judge the goal.
+`card_fit.py draft "add a rate limit to login"` writes the first brief from the repo.
 
 </details>
 
