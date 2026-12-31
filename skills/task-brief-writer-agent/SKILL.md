@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/task-brief-writer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.1"
+  version: "0.5.2"
 ---
 
 # Task Brief Writer Agent

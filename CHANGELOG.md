@@ -2,6 +2,12 @@
 
 All notable changes to Task Brief Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Task Brief Writer: tell your coding agent exactly what done means". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 - Fixed: `card_fit.py` asked `git status` about the repo, for `draft` and for `check`. A folder that came with its own `.git/config` could start a program on your computer that way. It compares the files of the brief with the last commit itself now and starts nothing that config names. A plain `git clone` does not bring such a config, a zip or a copied folder can.
