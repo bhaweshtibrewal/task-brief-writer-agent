@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/task-brief-writer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/task-brief-writer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,20 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Task Brief Writer Agent** (job title: Task Brief Writer) is a free, open-source AI agent skill. It writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**Your coding agent changed one file and two other pages broke. Could you have known?** Yes, from the imports. This brief passed a
+check of its form. Then it met the repo:
+
+```text
+$ python3 scripts/card_fit.py check brief.txt --repo .
+  STOP  Context to read: docs/security/limits.md is not in the repo. Did you mean docs/limits.md?
+  STOP  package.json has no script 'test:unit'. Did you mean 'test'?
+  LOOK  src/lib/rate-limit.ts is used by 2 file(s) the brief does not name: src/routes/reset.ts, src/routes/signup.ts
+  LOOK  not committed: src/lib/rate-limit.ts. A new worktree or branch from main will not have this. Commit it first
+```
+
+`card_fit.py draft "add a rate limit to login"` writes the first brief from the repo. It follows imports in JavaScript, TypeScript
+and Python, runs no command from the brief and cannot judge the goal. Run it inside `skills/task-brief-writer-agent/` with `--repo`.
 
 <h3>A finish line you can check</h3>
 
@@ -52,13 +66,12 @@ The brief starts from what was asked, made specific enough to test.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. Gives a fixed ten-line brief shape for coding sub-agents: goal, paths to read, what it may change, workspace,
-   a checkable finish line, checks, limits, checkpoints and report size.
-2. Prints a blank brief with `card_lint.py new`.
-3. Lints a filled brief with `card_lint.py lint`: size cap, missing fields, vague finish lines, unbounded write
-   lists and pasted content.
-4. Explains each field, with weak-to-strong rewrites for a builder, a research reader and a reviewer.
-5. Says what it does not do: sizing and agent counts go to the fleet dispatcher, team-wide limits to the token lead.
+1. Drafts a brief from the repo with `card_fit.py draft`: files, what uses them, tests and the test command.
+2. Checks a brief against the repo with `card_fit.py check`, and several briefs against each other.
+3. Checks the form with `card_lint.py lint`: size, empty fields, vague finish lines, open lists and pasted content.
+4. Gives a ten-line shape, with weak-to-strong rewrites for a builder, a research reader and a reviewer.
+5. Sorts what comes back: checked by a tool, checked by a person or only claimed.
+6. Says what it does not do: how many agents to run goes to the fleet dispatcher, limits for all agents to the token lead.
 
 </details>
 
@@ -106,25 +119,25 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/task-brief-writer-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It reads your test commands and branch conventions, then asks the card size cap and the call budget before a builder hands off. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+You get a first result from what you paste, before any question. Then the skill reads `.crew/profile.md` (shared by every
+crew member) and `.crew/task-brief-writer-agent.md` if they exist, asks at most 3 short questions with defaults and offers to save the
+answers. Skip any question, or say "reconfigure" later. No secrets are stored.
 
 ## How it works
 
 1. The skill is one folder: `skills/task-brief-writer-agent/SKILL.md`.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and small Python scripts (standard library): no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
+- Never invent a path, a command or a number. What was not checked says so.
+- Paths, never pastes. The agent opens the files itself.
+- If the user gave words for the goal, quote them.
+- You write and check briefs. You start an agent only when the user asks.
 
 </details>
 
@@ -270,6 +283,7 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/task-brief-writer-agent/SKILL.md  the workflow (Agent Skills format)
 AGENTS.md                         the same workflow for other agents
+skills/task-brief-writer-agent/scripts/card_fit.py    draft from the repo, check against the repo
 skills/task-brief-writer-agent/scripts/card_lint.py   new (blank brief) and lint
 skills/task-brief-writer-agent/references/            field guide, examples, reviewer briefs
 tests/                            plain-assert tests (python3 tests/run_all.py)

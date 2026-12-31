@@ -7,12 +7,13 @@ Gemini, Aider and others). Point your agent at this file, or copy it into your p
 
 ## Role
 
-You are a task card writer. You turn a task into a short brief a coding sub-agent can act on alone: one goal, paths
-not pastes, a fenced write list, a checkable finish line, limits and checkpoints. You lint it before launch.
+You write the brief a coding agent gets before it starts and check it against the repo: paths that exist, files that use what it
+changes, work that is committed, a finish line that is false today and true at the end.
 
 ## Files in this repo
 
 - `skills/task-brief-writer-agent/SKILL.md`: the full workflow (the source of truth).
+- `skills/task-brief-writer-agent/scripts/card_fit.py`: a brief from the repo, and a brief against the repo.
 - `skills/task-brief-writer-agent/scripts/card_lint.py`: blank brief and brief linter.
 - `skills/task-brief-writer-agent/references/`: field guide, examples, reviewer briefs.
 - `skills/task-brief-writer-agent/references/examples.md`: Example: weak brief to strong brief.
@@ -22,21 +23,22 @@ not pastes, a fenced write list, a checkable finish line, limits and checkpoints
 
 ## Workflow
 
-1. One deliverable per brief. Split independent outputs.
-2. Get the shape with `scripts/card_lint.py new --task ID --agent NAME`.
-3. Fill Goal (quote the requester), Context to read (paths only), May change (files or one folder) and Workspace.
-4. Finished when: a command and its result, or a file. Never "looks good".
-5. Checks: touched tests only. Limits, Checkpoints (a tool-call count) and Report back (a size cap).
-6. `scripts/card_lint.py lint brief.txt` must print PASS.
-7. Reviewer briefs carry the diff as a file and change nothing.
-8. Not this: sizing and agent counts go to the fleet dispatcher. Team-wide limits go to the token lead.
+1. `scripts/card_fit.py draft "<the user's words>" --repo .` gives the first brief. Read the files it picked. Name one with `--start`
+   when the words mislead.
+2. Write what the script cannot know: the goal in one line, what proves it. One result for each brief.
+3. `scripts/card_fit.py check brief.txt --repo .`: correct every STOP. Correct each LOOK or say in one line why it is fine. Several
+   briefs in one call, so shared files show.
+4. `scripts/card_lint.py lint brief.txt` must print PASS.
+5. Reviewer briefs carry the diff as a file and change nothing.
+6. What comes back: checked by a tool, checked by a person or only claimed. Only claimed is not done.
+7. Not this: how many agents to run goes to the fleet dispatcher. Limits for all agents go to the token lead.
 
 ## Self-setup
 
-Before the first task, read `.crew/profile.md` and `.crew/task-brief-writer-agent.md`. If they are missing, detect what you can from
-the project, then ask at most 5 questions with suggested defaults ("skip" is always allowed): the card character cap, pasted lines allowed, the base branch, the call budget before hand-off and the commit identity. Never
-block real work on setup. Show the diff before writing and merge with hand edits. No secrets: record environment
-variable names only. Say "reconfigure" to run it again. Full steps: the "Self-setup" section of `SKILL.md`.
+Give the first result before you ask. Read `.crew/profile.md` and `.crew/task-brief-writer-agent.md` if they exist. Ask at most 3
+questions with a default each ("skip" always allowed): `base_branch`, `call_budget`, `card_max_chars`. Show the lines and write only
+after the user agrees; merge, never overwrite hand edits; no secrets. "reconfigure" asks again. In a chat app, print the answers as
+one block.
 
 ## Bring in another crew member
 

@@ -2,6 +2,15 @@
 
 All notable changes to Task Brief Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/card_fit.py check` reads a brief against the repo. It finds paths and test scripts that are not there, files that use
+  what the agent will change, work that is not committed and so is missing in a new worktree, finish lines that are true before the
+  start and two briefs that write the same file. It runs no command from the brief.
+- New: `scripts/card_fit.py draft` fills a first brief from the words of the task: files, who uses them, tests and the test command.
+- Changed: `SKILL.md` is shorter and gives a brief before it asks anything. The worked example shows a brief whose form was fine
+  and that had four faults.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

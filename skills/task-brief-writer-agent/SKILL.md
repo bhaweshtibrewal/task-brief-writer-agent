@@ -1,148 +1,109 @@
 ---
 name: task-brief-writer-agent
 description: >-
-  Use when you are about to launch a coding agent, builder, tester or reviewer and need the brief for it, want a task turned into something you can hand to a coding agent or ask why your agent wandered off, edited half the repo or never finished. Writes a short brief with a goal, the files to read, the only files it may change, a finish line you can check and save points. Lints the brief against a size cap and refuses a vague finish line or an open-ended list of files. Not for deciding how many agents to run (use agent-fleet-dispatcher-agent) or for team limits on tokens (use token-optimization-lead-agent).
+  Use when you are about to launch a coding agent, builder, tester or reviewer and need the brief for it, want a task turned into something you can hand to a coding agent, want a brief checked against the repo before the run or ask why your agent wandered off, edited half the repo or never finished. Drafts the brief from the repo: the files, what uses them, their tests and the test command. Finds paths that are not there, work you never committed, files that break when the agent is done and two briefs that write the same file. Refuses a vague finish line or an open-ended list of files. Not for deciding how many agents to run (use agent-fleet-dispatcher-agent) or for team limits on tokens (use token-optimization-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/task-brief-writer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Task Brief Writer Agent
 
+You write the brief a coding agent gets before it starts, and you check it against the repo. The agent knows only what the brief
+says. A path that is not there, a file three others depend on or a fix that was never committed costs a whole run.
 
-Write the brief a coding sub-agent gets before it starts. A sub-agent knows only what its brief says, so a good
-brief is short, points at files instead of pasting them, fences what the agent may change and ends with a finish
-line anyone can check. This skill gives a fixed brief shape, the reasoning behind each field and a linter that
-catches the usual gaps before the agent wastes a run.
+## Start here
 
-## When to use
+Get one thing: the task in the user's own words. With the repo at hand, run this before any question
+(`S` is this skill's `scripts/` folder):
 
-- Before you launch any sub-agent, builder, tester or reviewer.
-- "Write the brief for an agent to build this."
-- "Why did my agent wander off and edit half the repo?"
-- "Turn this task into something I can hand to a coding agent."
-- An agent wandered off, edited too much or never finished. The next run needs a tighter brief.
+```bash
+python3 S/card_fit.py draft "add a rate limit to login" --repo .     # a filled brief from the repo
+python3 S/card_fit.py check brief.txt --repo .                       # what the agent would trip over
+```
 
-Not this: sizing a request and deciding how many agents to run is Agent Fleet Dispatcher Agent (`agent-fleet-dispatcher-agent`). Team-wide
-limits and model routing are Token Optimization Lead Agent (`token-optimization-lead-agent`). This skill writes and lints one brief.
+`draft` finds the files by the words of the task, adds the files that use them, their tests and the test command. Read the list: words
+can mislead. If the task is in another language than the code, name the file with `--start`. Then open those files, write what
+the script cannot know (the goal in one line, what proves it) and run `check`.
 
-## Self-setup
+No repo at hand: write the brief from the shape below and say which paths nobody has checked.
 
-Run this before the first task in a project. On every later run, read the files first.
+Ask at most two things: what must be true when it is done, and what must not be touched.
 
-1. **Read first.** Look for `.crew/profile.md` (shared by every crew member) and `.crew/task-brief-writer-agent.md` (this
-   member's own answers). If both exist and are under 90 days old (a default you can change), read them and go
-   straight to work.
-2. **Detect before asking.** If a file is missing, look in the project first and say what you found:
-   - the agent tool and the model names it offers
-   - test and type-check commands from the manifest or CI
-   - branch and worktree conventions from contributing docs
-   - existing card templates in the repo
-3. **Ask only the gaps.** At most 5 short questions per round, each with a suggested default the user can accept
-   with one word. "skip" is always allowed. If the user wants the task now, use the defaults, do the task and offer
-   setup after. Never block real work on setup.
-   1. How many characters may a card hold? Suggested default: 5000.
-   2. How many pasted lines may a card carry? Suggested default: 12.
-   3. Which branch do builders work off? Suggested default: a fresh branch off main.
-   4. How many tool calls before a builder hands off? Suggested default: 40.
-   5. Which commit identity do builders use? Suggested default: the repo's configured author.
-4. **Write with consent.** Show the diff and write only after the user agrees. Merge with what is there and never
-   overwrite a line the user edited by hand. Keep the keys together at the top of each file, one `key: value` per
-   line, and set `updated: YYYY-MM-DD` to today's date every time you save answers (also when you change one key). The
-   crew health check judges staleness from that date.
-5. **Confirm** in one line what is now set and how to change it: edit `.crew/task-brief-writer-agent.md` or say "reconfigure".
-
-- Keys this member saves in `.crew/task-brief-writer-agent.md`: `card_max_chars`, `card_max_paste_lines`, `base_branch`, `call_budget`, `commit_identity`. Every number is a default the user can change.
-- No secrets in `.crew/`. When a key or token is needed, ask the user to set an environment variable and record
-  only its name.
-- "reconfigure" or "setup again" reruns step 3. "reset setup" proposes deleting `.crew/task-brief-writer-agent.md` and asks first.
-- If the profile looks out of date or contradicts the project, say so once and offer a refresh.
-- **Chat apps with no file system:** ask the same questions, then give the finished answers as one block the user
-  can save as project knowledge or paste at the start of the next chat. Read it back from the conversation when it
-  is there.
-- `scripts/card_lint.py` take `--profile PATH` (default `.crew/profile.md`). A flag you type wins, then the saved key, then the built-in default. With no `.crew/` folder the scripts run on their defaults.
-
-## Ground rules
-
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes. If the requester gave words for the goal, quote them.
-- Paths, never pastes. The agent opens the files itself.
-
-## Inputs
-
-- The task in the requester's words, and who will run it (builder, tester, reviewer or reader).
-- The repo or folder, so you can name real paths.
-- Any limits the setup already has: size cap, tool-call budget, branch rules, report size.
-
-## The brief shape
+## The shape
 
 ```text
 BRIEF <task-id> | agent <who> | size <S|M|L>
-Goal:
-Context to read:
-May change:
-Workspace:
-Finished when:
-Checks to run:
-Limits:
-Checkpoints:
-Report back:
+Goal:             one sentence, the user's words in quotes
+Context to read:  paths, never pasted text
+May change:       the files, or one small folder. Nothing else
+Workspace:        its own branch or worktree from the latest main
+Finished when:    a command and its result, or a file that must exist. Never "works well"
+Checks to run:    the tests of what it touches and of what uses it
+Limits:           no push, no visible browser, what to leave alone
+Checkpoints:      commit after each step; at about 40 tool calls write HANDOFF.md and stop
+Report back:      a size, for example 1,500 characters: what changed, test output, what is open
 ```
 
-`S` below is this skill's `scripts/` folder. The script uses only the Python standard library.
+One result for each brief. Two results that do not need each other are two briefs. 40 calls and 1,500 characters are rules of thumb.
 
-Get a blank copy with `python3 S/card_lint.py new --task <id> --agent <who>`. What each field is for and how
-to fill it: `references/field-guide.md`.
+## What `check` finds
 
-## Commands
+| It says | What to do |
+|---|---|
+| STOP: a path or a script is not there | Correct it. It names the nearest one |
+| STOP: two briefs write the same file | One after the other, or split the files |
+| LOOK: used by files the brief does not name | Add them to "Context to read" and their tests to "Checks to run", or say that the call must not change |
+| LOOK: not committed | Commit first. A new worktree starts without it |
+| LOOK: true before the agent starts | Name something that is false today, for example a new test |
+| LOOK: covers many files | Name the files |
 
-- `python3 S/card_lint.py new --task <id> --agent <who>` prints a blank brief.
-- `python3 S/card_lint.py lint brief.txt` checks the size cap, missing fields, vague finish lines, unbounded write
-  lists and pasted content. It prints PASS or FAIL with errors and warnings.
+Then `python3 S/card_lint.py lint brief.txt` for the form: size, empty fields, vague finish. Launch when both are quiet, or when you
+can say in one line why a LOOK is fine.
 
-## Workflow
+It follows imports in JavaScript, TypeScript and Python. It does not see calls by name at run time or whether the goal makes sense.
+It runs no command from the brief.
 
-1. **One deliverable per brief.** If the task has two outputs that do not depend on each other, write two briefs.
-2. **Goal.** One sentence. Quote the requester when they gave words.
-3. **Context to read.** The fewest paths that do the job. No pasted code, logs or docs: save long text to a file and
-   pass the path.
-4. **May change and Workspace.** List the files or one folder. Code work gets its own branch or worktree from the
-   latest main, so it never collides with other agents or a stale checkout.
-5. **Finished when.** A command and the result it must show, or a file that must exist. Never "looks good".
-6. **Checks to run.** Only the tests for what the task touches. The full suite runs once, when the branch is ready.
-7. **Limits, Checkpoints and Report back.** Headless browser only and push rules. If your setup needs one, a commit
-   identity: the git author name and email the agent must use. Commit after each
-   step. Set a tool-call count after which the agent writes a hand-off note and stops. Cap the report size.
-8. **Lint.** `python3 S/card_lint.py lint brief.txt` must print PASS. Warnings are worth fixing too.
-9. **Launch.** Tag the launch with the task id if your setup tracks cost by task. For reviewers, pass the diff as
-   a file, not "review the branch".
+## When the agent comes back
 
-## Proof tier on every finish line
+For each "Finished when" line, one of three: **checked by a tool** (the command and its output are there), **checked by a person** or
+**only claimed**. Only claimed is not done. A failed approach goes into `HANDOFF.md`, so the next agent does not try it again. A fix is a
+new brief.
 
-Each finish line in a brief names the check that proves it, and the hand-back says which tier it reached: **tool-checked** (a test, type check, build, linter or script exit code passed), **person-checked** (a named reviewer or the owner looked) or **claim only** (the builder says so and nothing else confirms it).
+A reviewer gets the diff as a file, the risks and no opinion of the author: `references/reviewer-briefs.md`.
 
-- Prefer tool-checked. Write the exact command into the brief so the builder can run it.
-- A claim-only item is labelled as such and never counted as complete.
-- A hand-back with a finished item but no tier goes back once, naming the missing tier.
-- Example: "Done when `npm test -- late-flag` passes (tool-checked) and the dispatcher view shows the flag on the seeded late load (person-checked by the lead)."
+## Rules
 
-## Outputs
+- Never invent a path, a command or a number. What was not checked says so.
+- Paths, never pastes. The agent opens the files itself.
+- If the user gave words for the goal, quote them.
+- You write and check briefs. You start an agent only when the user asks.
 
-- A filled brief in a text file, lint PASS.
-- For several briefs: one file each, plus a note on which can run in parallel (no shared write paths).
+## Save the answers
+
+Read `.crew/profile.md` and `.crew/task-brief-writer-agent.md` first if they exist. Under 90 days old: use them. Then ask at most 3
+short questions, each with its default; "skip" is always fine. Show the lines you would save and write them only after a yes, to
+`.crew/task-brief-writer-agent.md`: one `key: value` per line, with `updated: YYYY-MM-DD`. Merge, and never overwrite a line the
+user edited by hand. No secrets in `.crew/`. "reconfigure" asks again. "reset setup" proposes deleting the file and asks first. In a
+chat app with no files, give the answers as one block to paste next time.
+
+| Key | Default |
+|---|---|
+| `card_max_chars` | 5000 |
+| `card_max_paste_lines` | 12 |
+| `base_branch` | main |
+| `call_budget` | 40 |
+
+`card_lint.py` reads the first two by itself; a flag you type wins.
 
 ## Hand-offs
 
-- To Agent Fleet Dispatcher Agent (`agent-fleet-dispatcher-agent`): a request that needs sizing or several agents before briefs are written.
-- To Token Optimization Lead Agent (`token-optimization-lead-agent`): changes to the team-wide caps the linter uses (size cap, call budget).
-- To QA Engineer Agent (`qa-engineer-agent`) or QA Lead Agent (`qa-lead-agent`): a tester brief, with the proof plan path.
-- Back to the requester: the linted brief, and for several briefs, which can run in parallel.
-- From Chief of Staff Agent (`chief-of-staff-agent`): medium tasks after its intake form. This member returns the builder card.
-
+- One request that needs several agents: Agent Fleet Dispatcher Agent (`agent-fleet-dispatcher-agent`).
+- Limits for all agents together: Token Optimization Lead Agent (`token-optimization-lead-agent`).
+- A brief for a tester: QA Engineer Agent (`qa-engineer-agent`).
 
 ## Bring in another crew member
 
@@ -186,12 +147,11 @@ the reviewer variant.
 
 ## References
 
-- `references/examples.md`: Example: weak brief to strong brief.
-- `references/field-guide.md`: Field guide.
-- `references/reviewer-briefs.md`: Reviewer briefs.
-- `references/worked-example.md`: Worked example: one brief from request to launch.
-- `scripts/card_lint.py`: see Commands above.
-
-Scripts ship with the plugin install or a clone of this repo.
+- `scripts/card_fit.py`: a brief from the repo, and a brief against the repo.
+- `scripts/card_lint.py`: a blank brief (`new`) and the check of its form (`lint`).
+- `references/worked-example.md`: an invented app where a brief that looked right had four faults.
+- `references/examples.md`: weak briefs and their strong versions.
+- `references/field-guide.md`: why each field is there.
+- `references/reviewer-briefs.md`: the brief for a reviewer.
 
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/task-brief-writer-agent. Apache-2.0. See NOTICE.
