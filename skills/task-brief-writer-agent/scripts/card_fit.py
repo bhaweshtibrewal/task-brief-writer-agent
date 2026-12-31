@@ -10,12 +10,13 @@
                brief, a finish line that is true before the agent starts, a write list that covers many files
 
 It follows imports in JavaScript, TypeScript and Python. It does NOT see: calls by name at run time, imports in other languages,
-whether the goal makes sense or whether the tests pass. It never runs a command from the brief. It only reads, and asks git
-for its file list, status and branches. Standard library only, no network.
+whether the goal makes sense, whether the tests pass or whether a file under a git filter (Git LFS) is committed.
+It never runs a command from the brief. It only reads, and asks git for its file list, last commit and branches. Standard library only, no network.
 Exit code: 0 nothing found, 1 something to stop or look at, 2 nothing could be checked.
 """
 import argparse
 import difflib
+import hashlib
 import json
 import os
 import posixpath
@@ -44,6 +45,50 @@ def die(message):
     sys.exit(2)
 
 
+def safe_git(folder, *args, data=b""):
+    """git for a folder that may come from somebody else: no program named in its .git/config starts (fsmonitor, hook, pager,
+    signature check, fetch). Not for status, add, checkout or a diff of working files: those start the filters the config names.
+    Gives return code 127 when git did not run."""
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none", LC_ALL="C")
+    cmd = ["git", "--no-pager", "-C", str(folder), "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + os.devnull,
+           "-c", "log.showSignature=false", *args]
+    try:
+        return subprocess.run(cmd, input=data, capture_output=True, env=env, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(cmd, 127, b"", b"git did not run")
+
+
+def not_committed(folder, names=None):
+    """Which of these names (all when none are given) are not in the last commit as they are now. None when git has no list for this
+    folder. It compares the content itself, because git status starts the filters a folder's config names. A file that goes through such a filter (Git LFS)
+    is left out: nobody knows without starting it."""
+    listed = safe_git(folder, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if listed.returncode:
+        return None
+    kept = {}
+    for entry in safe_git(folder, "ls-tree", "-r", "-z", "HEAD").stdout.split(b"\0"):
+        info, _, name = entry.partition(b"\t")
+        if b" blob " in info:
+            kept[os.fsdecode(name)] = info.split()[2].decode()
+    known = set(kept) | {os.fsdecode(n) for n in listed.stdout.split(b"\0")}
+    names = [n for n in (known if names is None else names) if n in known and not Path(folder, n).is_dir()]
+    attrs = safe_git(folder, "check-attr", "-z", "--stdin", "filter", "ident", "working-tree-encoding", data=b"\0".join(map(os.fsencode, names))).stdout.split(b"\0")
+    filtered = {os.fsdecode(n) for n, value in zip(attrs[::3], attrs[2::3]) if value not in (b"unspecified", b"unset")}
+    out = set()
+    for n in names:
+        p = Path(folder, n)
+        try:
+            body = os.fsencode(os.readlink(p)) if p.is_symlink() else p.read_bytes()
+        except OSError:  # deleted
+            out.add(n)
+            continue
+        sha = hashlib.sha256 if len(kept.get(n, "")) == 64 else hashlib.sha1
+        same = {sha(b"blob %d\0" % len(b) + b).hexdigest() for b in (body, body.replace(b"\r\n", b"\n"))}
+        if n not in filtered and kept.get(n) not in same:
+            out.add(n)
+    return out
+
+
 class Repo:
     def __init__(self, root):
         self.root = Path(root)
@@ -53,11 +98,9 @@ class Repo:
         self.is_git = listed is not None
         if self.is_git:
             self.files = {f for f in listed.split("\0") if f and (self.root / f).is_file()}
-            state = self.git("status", "--porcelain", "-z", "--untracked-files=all") or ""
-            self.dirty = {part[3:] for part in state.split("\0") if len(part) > 3 and part[2] == " "}
             self.branches = {b.strip() for b in (self.git("branch", "--format=%(refname:short)") or "").splitlines()}
         else:
-            self.files, self.dirty, self.branches = set(), set(), set()
+            self.files, self.branches = set(), set()
             for base, dirs, names in os.walk(self.root):
                 dirs[:] = [d for d in dirs if d not in SKIP]
                 self.files |= {(Path(base) / n).relative_to(self.root).as_posix() for n in names}
@@ -66,10 +109,7 @@ class Repo:
         self.uses = self.imports()
 
     def git(self, *args):
-        try:
-            r = subprocess.run(["git", "-C", str(self.root), "-c", "core.fsmonitor=false", *args], capture_output=True, timeout=60)
-        except (OSError, subprocess.TimeoutExpired):
-            return None
+        r = safe_git(self.root, *args)
         return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
 
     def text(self, name):
@@ -229,7 +269,7 @@ def check(repo, name, text):
     if re.fullmatch(r"\W*(the |on |in )*(main|master|trunk)( branch| checkout)?\W*", space, re.I):
         out.append(("STOP", "Workspace is the main branch. Give the agent its own branch or worktree"))
     if fresh:
-        lost = sorted(d for d in repo.dirty if d in known)
+        lost = sorted(not_committed(repo.root, known) or ()) if repo.is_git else []
         if lost:
             out.append(("LOOK", f"not committed: {some(lost)}. A new worktree or branch from main will not have this. Commit it first"))
         for b in re.findall(r"\bbranch\s+([\w./-]+)", space):

@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/task-brief-writer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Task Brief Writer Agent
@@ -64,7 +64,7 @@ One result for each brief. Two results that do not need each other are two brief
 Then `python3 S/card_lint.py lint brief.txt` for the form: size, empty fields, vague finish. Launch when both are quiet, or when you
 can say in one line why a LOOK is fine.
 
-It follows imports in JavaScript, TypeScript and Python. It does not see calls by name at run time or whether the goal makes sense.
+It follows imports in JavaScript, TypeScript and Python. It does not see calls by name at run time, whether the goal makes sense or whether a file under a git filter (Git LFS) is committed.
 It runs no command from the brief.
 
 ## When the agent comes back

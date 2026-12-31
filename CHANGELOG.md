@@ -2,6 +2,12 @@
 
 All notable changes to Task Brief Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: `card_fit.py` asked `git status` about the repo, for `draft` and for `check`. A folder that came with its own `.git/config` could start a program on your computer that way. It compares the files of the brief with the last commit itself now and starts nothing that config names. A plain `git clone` does not bring such a config, a zip or a copied folder can.
+- Fixed: with `--repo` on a folder inside a repo, work that is not committed was not seen.
+- A file that goes through a git filter, such as Git LFS, is no longer named as "not committed": the script cannot tell without starting the filter.
+
 ## v0.5.0
 
 - New: `scripts/card_fit.py check` reads a brief against the repo. It finds paths and test scripts that are not there, files that use
