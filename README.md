@@ -19,23 +19,9 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Task Brief Writer Agent** (job title: Task Brief Writer) is a free, open-source AI agent skill. It writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Task Brief Writer Agent** (job title: Task Brief Writer) is a free, open-source AI agent skill. It writes short briefs for coding agents with a goal, the files to read, the files it may change and a finish line you can check. Then it holds the brief against your repo and names what the agent would trip over. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
-
-**Your coding agent changed one file and two other pages broke. Could you have known?** Yes, from the imports. This brief passed a
-check of its form. Then it met the repo:
-
-```text
-$ python3 scripts/card_fit.py check brief.txt --repo .
-  STOP  Context to read: docs/security/limits.md is not in the repo. Did you mean docs/limits.md?
-  STOP  package.json has no script 'test:unit'. Did you mean 'test'?
-  LOOK  src/lib/rate-limit.ts is used by 2 file(s) the brief does not name: src/routes/reset.ts, src/routes/signup.ts
-  LOOK  not committed: src/lib/rate-limit.ts. A new worktree or branch from main will not have this. Commit it first
-```
-
-`card_fit.py draft "add a rate limit to login"` writes the first brief from the repo. It follows imports in JavaScript, TypeScript
-and Python, runs no command from the brief and cannot judge the goal. Run it inside `skills/task-brief-writer-agent/` with `--repo`.
 
 <h3>A finish line you can check</h3>
 
@@ -89,6 +75,11 @@ python3 ../skills/task-brief-writer-agent/scripts/card_lint.py lint good.txt
 ```
 
 </details>
+
+## What the script does not do
+
+`card_fit.py` follows imports in JavaScript, TypeScript and Python, runs no command from the brief and cannot judge the goal.
+`card_fit.py draft "add a rate limit to login"` writes the first brief from the repo.
 
 ## Quick install
 
