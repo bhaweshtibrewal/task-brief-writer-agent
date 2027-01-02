@@ -1,5 +1,5 @@
 {
-  "description": "Task Brief Writer Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Apache-2.0.",
+  "description": "Task Brief Writer Agent: a free, open-source AI agent skill for any AI assistant or agent. It writes short briefs for coding sub-agents with a goal, read paths, write paths, a checkable finish line and save points, then lints them against a size cap. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/task-brief-writer-agent/",
   "topics": [
     "task-brief",
@@ -9,17 +9,14 @@
     "briefs",
     "task-brief-writer",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "agents-md",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
     "xtarvrse",
-    "open-source"
+    "open-source",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
